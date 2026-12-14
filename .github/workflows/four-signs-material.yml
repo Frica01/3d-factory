@@ -1,0 +1,23 @@
+name: FOUR SIGNS - Mature asset screening
+on:
+  push:
+    branches: [lab/four-signs-material]
+    paths: ['.github/workflows/four-signs-material.yml']
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Acquire five screened candidate assets
+        run: timeout 100s python3 factory/acquire_mature.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mature-screening
+          path: mature-output/
+          retention-days: 7
