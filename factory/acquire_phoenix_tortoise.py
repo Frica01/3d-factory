@@ -62,8 +62,7 @@ def extract_candidate(html,host,kind,parser):
    try:c.append(safe(v,host))
    except:pass
  # JSON data attributes and common API keys
- for key in ['downloadUrl','download_url','glbUrl','glb_url','fileUrl','file_url','originalUrl','original_url']:
-  for v in re.findall(r'["\\']'+key+r'["\\']\\s*:\\s*["\\']([^"\\']+)["\\']',html):
+ for v in re.findall(r'"(?:downloadUrl|download_url|glbUrl|glb_url|fileUrl|file_url|originalUrl|original_url)"\s*:\s*"([^"]+)"',html):
    v=v.replace('\\u0026','&').replace('\\/','/')
    if v.startswith('/'):v='https://'+host+v
    try:c.append(safe(v,host))
