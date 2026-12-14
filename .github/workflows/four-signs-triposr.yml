@@ -1,0 +1,55 @@
+name: FOUR SIGNS - TripoSR CPU
+on:
+  push:
+    branches: [lab/four-signs-triposr]
+    paths: [four-signs-inputs.zip]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: four-signs-triposr
+  cancel-in-progress: true
+jobs:
+  reconstruct:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DOWNLOAD_TIMEOUT: '60'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify exact inputs before spending runner time
+        run: |
+          mkdir -p outputs
+          python -m pip install --retries 2 --timeout 30 Pillow==10.4.0
+          python factory/reconstruct.py --check-inputs
+      - uses: actions/checkout@v4
+        with:
+          repository: VAST-AI-Research/TripoSR
+          ref: 107cefdc244c39106fa830359024f6a2f1c78871
+          path: _triposr
+          persist-credentials: false
+      - name: Install historically verified CPU dependencies
+        run: |
+          test "$(git -C _triposr rev-parse HEAD)" = 107cefdc244c39106fa830359024f6a2f1c78871
+          cp _triposr/LICENSE outputs/LICENSE-TripoSR.txt
+          python -m pip install --retries 2 --timeout 30 torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --retries 2 --timeout 30 numpy==1.26.4 Pillow==10.4.0 scipy==1.14.1 scikit-image==0.24.0 omegaconf==2.3.0 einops==0.7.0 transformers==4.35.0 tokenizers==0.14.1 huggingface-hub==0.17.3 trimesh==4.5.3 imageio==2.36.1 fast-simplification==0.1.11
+          python -m pip check
+          python -m pip freeze > outputs/dependencies.txt
+      - name: Generate four actual GLB assets
+        run: timeout 390s python factory/reconstruct.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: four-signs-glb
+          path: outputs/
+          retention-days: 7
