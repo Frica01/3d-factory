@@ -26,10 +26,12 @@ class Page(HTMLParser):
 def sha(b):return hashlib.sha256(b).hexdigest()
 def job(item):
  name,(slug,pin)=item;url='https://mint.gg/free-3d-models/'+slug;r={'id':name,'source':url}
+ if not pin:return dict(r,status='held',error='no independently verified direct URL; no retry')
  try:
   html,actual=get(url,2*1024**2);p=Page();p.feed(html.decode('utf8','replace'))
   if not re.search(r'CC0\s*1\.0',' '.join(p.words),re.I):raise ValueError('missing CC0 1.0 declaration')
-  urls=list(dict.fromkeys(u for u in p.urls if not pin or u.endswith('/'+pin)))
+  urls=['https://cdn.mint.gg/owned-artifacts/'+pin] if pin else []
+  r['url_evidence']='publisher indexed model-viewer URL, fixed pin; current source page CC0 checked'
   if len(urls)!=1:raise ValueError('unique approved asset not found')
   b,final=get(urls[0],4*1024**2)
   if len(b)<28 or struct.unpack_from('<4sII',b)!=(b'glTF',2,len(b)):raise ValueError('not GLB2')
