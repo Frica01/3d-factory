@@ -74,7 +74,7 @@ def extract_candidate(html,host,kind,parser):
   c=sorted(c,key=lambda u:(0 if 'hd' in u.lower() or 'original' in u.lower() else 1,len(u)))
  return c
 def one(item):
- kind,s=SOURCES[item];r={"id":kind,"page":s["page"],"status":"failed"}
+ kind=item;s=SOURCES[item];r={"id":kind,"page":s["page"],"status":"failed"}
  try:
   html,_=get(s["page"],s["host"],4*1024*1024);text=html.decode("utf-8","replace");p=Links();p.feed(text)
   if "CC0" not in text.upper():raise ValueError("page does not declare CC0")
