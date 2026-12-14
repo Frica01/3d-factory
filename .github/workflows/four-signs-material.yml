@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Acquire five screened candidate assets
+      - name: Acquire three independently pinned candidates
         run: timeout 100s python3 factory/acquire_mature.py
       - uses: actions/upload-artifact@v4
         if: always()
