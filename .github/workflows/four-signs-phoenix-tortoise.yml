@@ -2,7 +2,7 @@ name: FOUR SIGNS - Phoenix and Tortoise CC0 Assets
 on:
   push:
     branches: [lab/four-signs-highdetail]
-    paths: ['.github/workflows/four-signs-phoenix-tortoise.yml']
+    paths: ['.github/workflows/four-signs-phoenix-tortoise.yml', 'factory/acquire_phoenix_tortoise.py']
 permissions:
   contents: read
 jobs:
