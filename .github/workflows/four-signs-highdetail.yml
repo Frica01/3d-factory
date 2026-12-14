@@ -1,0 +1,24 @@
+name: FOUR SIGNS - High Detail CC0 Assets
+on:
+  push:
+    branches: [lab/four-signs-highdetail]
+    paths: ['.github/workflows/four-signs-highdetail.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download and verify high-detail CC0 assets
+        run: timeout 480s python3 factory/acquire_high_detail.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: four-signs-high-detail-cc0
+          path: high-detail-output/
+          retention-days: 14
