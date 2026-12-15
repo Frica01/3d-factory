@@ -1,0 +1,51 @@
+name: FOUR SIGNS - Phoenix Feather Refinement X
+
+on:
+  push:
+    branches: [lab/four-signs-refine]
+    paths:
+      - 'factory/four-signs-refine/**'
+      - '.github/workflows/four-signs-feather-refine.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  refine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reuse retained successful Mint asset artifact (no source re-download)
+        uses: actions/download-artifact@v4
+        with:
+          name: four-signs-mint-realistic
+          run-id: 49359075963
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: assets/mint
+      - name: Install pinned geometry dependencies
+        run: python -m pip install -r factory/four-signs-refine/requirements.txt
+      - name: Build independent feather candidate
+        run: >-
+          python factory/four-signs-refine/build_zhuque_feathers.py
+          --input assets/mint/fire-phoenix-bird/fire-phoenix-bird.glb
+          --manifest assets/mint/fire-phoenix-bird/manifest.json
+          --output out/ZHUQUE-FEATHER-REFINE-X.glb
+          --report out/build-report.json
+      - name: Structural GLB validation
+        run: >-
+          python factory/four-signs-refine/validate_glb.py
+          --input out/ZHUQUE-FEATHER-REFINE-X.glb
+          --report out/validation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: four-signs-feather-refine-x
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
