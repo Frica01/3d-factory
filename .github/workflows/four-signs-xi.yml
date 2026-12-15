@@ -1,0 +1,51 @@
+name: Four Signs XI asset acquisition
+on:
+  push:
+    branches: [lab/four-signs-xi]
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Acquire original GLBs from asset publishers
+        run: |
+          mkdir -p out
+          python - <<'PY'
+          import urllib.request,re,json,struct,hashlib,pathlib,concurrent.futures
+          out=pathlib.Path('out')
+          sources=[('eagle-3dassets','https://3dassets.dev/assets/birds-and-flying-creatures-bald-eagle-wings-spread-5055cc5f','https://cdn.3dassets.dev/assets/20643/v1/model.glb'),('eagle-mint','https://mint.gg/free-3d-models/flying-bald-eagle',None)]
+          def fetch(url,limit):
+            with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'FourSignsAssetReview/1.0'}),timeout=40) as r:
+              b=r.read(limit+1)
+              if len(b)>limit: raise ValueError('oversize')
+              return b
+          def run(src):
+            name,page,url=src
+            try:
+              html=fetch(page,3000000).decode('utf-8','replace')
+              if 'cc0' not in html.lower(): raise ValueError('CC0 not found on source page')
+              (out/(name+'-source.html')).write_text(html)
+              if not url:
+                urls=re.findall(r'https://cdn\.mint\.gg/owned-artifacts/[a-f0-9]{64}',html)
+                m=re.search(r'<model-viewer[^>]*src="(https://cdn\.mint\.gg/owned-artifacts/[a-f0-9]{64})"',html)
+                if not m: raise ValueError('model-viewer URL not found')
+                url=m.group(1)
+              b=fetch(url,80000000)
+              if len(b)<20 or struct.unpack_from('<III',b)!=(0x46546c67,2,len(b)): raise ValueError('invalid GLB')
+              jl=struct.unpack_from('<I',b,12)[0]; doc=json.loads(b[20:20+jl])
+              if any(x.get('uri') for x in doc.get('buffers',[])+doc.get('images',[])): raise ValueError('external dependencies')
+              (out/(name+'.glb')).write_bytes(b)
+              return {'name':name,'source':page,'download':url,'license':'CC0 publisher page','bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'meshes':len(doc.get('meshes',[]))}
+            except Exception as e: return {'name':name,'source':page,'error':repr(e)}
+          with concurrent.futures.ThreadPoolExecutor(2) as ex: result=list(ex.map(run,sources))
+          print(json.dumps(result,indent=2))
+          (out/'receipt.json').write_text(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: four-signs-xi-eagles
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
