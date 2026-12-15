@@ -15,7 +15,7 @@ jobs:
           python - <<'PY'
           import urllib.request,re,json,struct,hashlib,pathlib,concurrent.futures
           out=pathlib.Path('out')
-          sources=[('eagle-3dassets','https://3dassets.dev/assets/birds-and-flying-creatures-bald-eagle-wings-spread-5055cc5f','https://cdn.3dassets.dev/assets/20643/v1/model.glb'),('eagle-mint','https://mint.gg/free-3d-models/flying-bald-eagle',None)]
+          sources=[('eagle-mint','https://mint.gg/free-3d-models/flying-bald-eagle','https://cdn.mint.gg/owned-artifacts/dc1e26c135a8e9a9c96c093293d2d9010d3db5b08b1ee66ca16a7a2b48b545dd')]
           def fetch(url,limit):
             with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'FourSignsAssetReview/1.0'}),timeout=40) as r:
               b=r.read(limit+1)
