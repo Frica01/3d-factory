@@ -1,0 +1,25 @@
+name: Four Signs X nature asset
+on:
+  push:
+    branches: [lab/four-signs-x-nature]
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Download official CC0 panorama
+        run: |
+          mkdir -p out
+          curl --fail --location --retry 2 --retry-max-time 90 --max-time 80 -o out/montorfano.jpg 'https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/montorfano.jpg'
+          file out/montorfano.jpg
+          python -c "from PIL import Image; im=Image.open('out/montorfano.jpg'); print(im.size); assert im.width>=4096 and 1.9<im.width/im.height<2.1; im.verify()"
+          printf '%s\n' 'Montorfano by Andreas Mischok, Poly Haven, CC0. https://polyhaven.com/a/montorfano' 'Tonemapped JPEG, not radiance HDRI.' > out/LICENSE-PROVENANCE.txt
+          sha256sum out/montorfano.jpg > out/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: four-signs-x-nature
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
