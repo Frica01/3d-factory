@@ -14,7 +14,7 @@ jobs:
           mkdir -p out
           curl --fail --location --retry 2 --retry-max-time 90 --max-time 80 -o out/montorfano.jpg 'https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/montorfano.jpg'
           file out/montorfano.jpg
-          python -c "from PIL import Image; im=Image.open('out/montorfano.jpg'); print(im.size); assert im.width>=4096 and 1.9<im.width/im.height<2.1; im.verify()"
+          test "$(file -b out/montorfano.jpg | grep -c '8192x4096')" -eq 1
           printf '%s\n' 'Montorfano by Andreas Mischok, Poly Haven, CC0. https://polyhaven.com/a/montorfano' 'Tonemapped JPEG, not radiance HDRI.' > out/LICENSE-PROVENANCE.txt
           sha256sum out/montorfano.jpg > out/SHA256SUMS
       - uses: actions/upload-artifact@v4
